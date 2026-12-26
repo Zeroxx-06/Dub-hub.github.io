@@ -35,3 +35,24 @@ DEFAULT_CHUNK_SIZE = 4 * 1024 * 1024                  # 4 MiB
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus"}
 SUPPORTED_EXTS = VIDEO_EXTS | AUDIO_EXTS
+
+# Pipeline stage order (single linear DAG; retry/resume operates per stage)
+STAGES = [
+    "inspect",        # 1  ffprobe inspection + thumbnail + waveform
+    "extract",        # 2  audio extraction (asr mono + mix stereo)
+    "vad",            # 3  speech detection
+    "separate",       # 4  dialogue/background separation
+    "detect_lang",    # 5  source language detection
+    "diarize",        # 6  speaker diarization
+    "transcribe",     # 7  word-level transcription
+    "align",          # 8  sentence assembly from word timestamps
+    "translate",      # 9  context-aware translation (per target language)
+    "qa",             # 10 translation quality checks
+    "review",         # 11 human review gate (auto-passes unless required)
+    "synthesize",     # 12+13 voice assignment + speech generation
+    "fit_timing",     # 14 timing adjustment per segment
+    "mix",            # 15 background mixing + ducking + normalize
+    "subtitles",      # 16 subtitle files
+    "render",         # 17 video/audio rendering
+    "verify",         # 18 final output verification
+]
