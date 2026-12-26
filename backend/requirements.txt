@@ -1,0 +1,19 @@
+# VOXBRIDGE engine — Python dependencies (verified on Python 3.12)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+sse-starlette>=2.0
+
+# Audio analysis (pre-verified in the bundled environment)
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4   # basic diarization clustering
+
+# Optional engines — the pipeline detects and reports availability honestly
+faster-whisper>=1.0   # neural ASR (downloads Whisper weights from Hugging Face on first use)
+piper-tts>=1.2        # neural TTS (owner supplies .onnx voices in models/piper/)
+vosk>=0.3.45          # local ASR (owner supplies models in models/vosk/, e.g. from alphacephei.com)
+
+# QA
+pytest>=8
+httpx>=0.27
