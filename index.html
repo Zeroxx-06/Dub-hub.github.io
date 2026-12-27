@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOXBRIDGE — Private AI Translation &amp; Dubbing Studio</title>
+<meta name="description" content="A private, single-user studio that transcribes, translates, dubs and exports your videos in 100+ languages — entirely on your own machine.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b12'/%3E%3Cpath d='M7 16c2-5 4-7 6-7s3 2 3 7-1 7-3 7-4-2-6-7zm12 0c1-3 2-4.5 3-4.5s2 1.5 3 4.5-2 4.5-3 4.5-2-1.5-3-4.5z' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#070b12; --panel:#0d1420; --panel2:#111a2a;
+    --line:rgba(148,163,184,.14); --line2:rgba(148,163,184,.25);
+    --text:#e6edf3; --muted:#94a3b8; --dim:#64748b;
+    --cyan:#22d3ee; --indigo:#818cf8; --green:#34d399; --amber:#fbbf24;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--cyan); text-decoration:none}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+
+  /* background glow */
+  .glow{position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(600px 300px at 20% -5%, rgba(34,211,238,.10), transparent 60%),
+      radial-gradient(700px 350px at 85% 10%, rgba(129,140,248,.10), transparent 60%);}
+
+  header{position:sticky; top:0; z-index:10;
+    background:rgba(7,11,18,.82); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);}
+  .nav{display:flex; align-items:center; justify-content:space-between; height:60px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.12em; color:var(--text); font-size:15px}
+  .brand .dot{width:10px; height:10px; border-radius:3px;
+    background:linear-gradient(135deg,var(--cyan),var(--indigo)); box-shadow:0 0 12px rgba(34,211,238,.5)}
+  .nav-links{display:flex; gap:26px; font-size:14px}
+  .nav-links a{color:var(--muted)} .nav-links a:hover{color:var(--text)}
+  .nav-gh{border:1px solid var(--line2); border-radius:8px; padding:6px 14px; color:var(--text)!important}
+  .nav-gh:hover{border-color:var(--cyan); color:var(--cyan)!important}
+  @media(max-width:640px){.nav-links a:not(.nav-gh){display:none}}
+
+  main{position:relative; z-index:1}
+
+  /* hero */
+  .hero{padding:96px 0 64px; text-align:center}
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12px;
+    letter-spacing:.18em; text-transform:uppercase; color:var(--cyan);
+    border:1px solid rgba(34,211,238,.3); background:rgba(34,211,238,.06);
+    border-radius:999px; padding:6px 16px; margin-bottom:28px}
+  .eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  h1{font-size:clamp(38px,7vw,64px); line-height:1.08; font-weight:800; letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--indigo));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lede{max-width:680px; margin:22px auto 0; color:var(--muted); font-size:17px}
+  .cta{margin-top:34px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  .btn{display:inline-block; padding:11px 24px; border-radius:10px; font-size:15px; font-weight:600}
+  .btn-primary{background:linear-gradient(135deg,var(--cyan),var(--indigo)); color:#04121c}
+  .btn-primary:hover{opacity:.9}
+  .btn-ghost{border:1px solid var(--line2); color:var(--text)}
+  .btn-ghost:hover{border-color:var(--cyan); color:var(--cyan)}
+
+  .note{max-width:760px; margin:44px auto 0; text-align:left;
+    border:1px solid rgba(251,191,36,.35); background:rgba(251,191,36,.06);
+    border-radius:12px; padding:16px 20px; font-size:14.5px; color:var(--muted)}
+  .note b{color:var(--amber)}
+  .note code{font-family:var(--mono); color:var(--text); font-size:13px;
+    background:rgba(255,255,255,.06); padding:1px 6px; border-radius:5px}
+
+  /* stats */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:70px}
+  .stat{background:var(--panel); padding:22px 12px; text-align:center}
+  .stat .n{font-size:26px; font-weight:800; font-family:var(--mono);
+    background:linear-gradient(90deg,var(--cyan),var(--indigo));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .stat .l{font-size:12.5px; color:var(--dim); margin-top:4px}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  section{padding:72px 0 8px}
+  .sec-title{font-size:26px; font-weight:800; letter-spacing:-.01em}
+  .sec-sub{color:var(--muted); margin-top:8px; max-width:640px}
+
+  /* features */
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:36px}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px;
+    transition:border-color .2s, transform .2s}
+  .card:hover{border-color:var(--line2); transform:translateY(-2px)}
+  .card .ico{width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    font-size:18px; margin-bottom:14px;
+    background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(129,140,248,.14));
+    border:1px solid rgba(34,211,238,.25)}
+  .card h3{font-size:16px; margin-bottom:8px}
+  .card p{font-size:13.5px; color:var(--muted)}
+  .card p b{color:var(--text); font-weight:600}
+  .tag{display:inline-block; margin-top:12px; font-family:var(--mono); font-size:11px;
+    padding:3px 10px; border-radius:999px; letter-spacing:.04em}
+  .tag-ok{color:var(--green); border:1px solid rgba(52,211,153,.35); background:rgba(52,211,153,.07)}
+  .tag-opt{color:var(--amber); border:1px solid rgba(251,191,36,.35); background:rgba(251,191,36,.07)}
+
+  /* pipeline */
+  .pipe{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:28px; margin-top:36px}
+  .chain{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .stage{font-family:var(--mono); font-size:12.5px; padding:6px 12px; border-radius:8px;
+    background:var(--panel2); border:1px solid var(--line2); color:var(--text)}
+  .stage.hot{border-color:rgba(34,211,238,.5); color:var(--cyan)}
+  .arrow{color:var(--dim); font-family:var(--mono); font-size:12px}
+  .pipe-meta{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:26px}
+  @media(max-width:720px){.pipe-meta{grid-template-columns:1fr}}
+  .pipe-meta .pm{border-top:1px dashed var(--line2); padding-top:12px; font-size:13.5px; color:var(--muted)}
+  .pipe-meta .pm b{color:var(--text)}
+
+  /* honesty */
+  .honest{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:36px}
+  @media(max-width:720px){.honest{grid-template-columns:1fr}}
+  .hcard{border:1px solid var(--line); border-radius:14px; padding:20px; background:rgba(13,20,32,.6)}
+  .hcard .h-ico{font-size:20px; margin-bottom:10px}
+  .hcard h4{font-size:14.5px; margin-bottom:6px; color:var(--green)}
+  .hcard p{font-size:13px; color:var(--muted)}
+
+  /* setup */
+  .codebox{background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:36px}
+  .codebox .cb-head{display:flex; align-items:center; gap:8px; padding:12px 18px; border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:12px; color:var(--dim)}
+  .cb-dot{width:10px;height:10px;border-radius:50%}
+  .codebox pre{padding:20px 22px; font-family:var(--mono); font-size:13.5px; line-height:1.9; overflow-x:auto; color:#c9d6e4}
+  .cm{color:var(--dim)} .cmd{color:var(--cyan)}
+  .setup-note{font-size:13.5px; color:var(--muted); margin-top:18px}
+  .setup-note code{font-family:var(--mono); color:var(--text); font-size:12.5px;
+    background:rgba(255,255,255,.06); padding:1px 6px; border-radius:5px}
+
+  footer{margin-top:80px; border-top:1px solid var(--line); padding:34px 0 44px}
+  .foot{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; font-size:13px; color:var(--dim)}
+  .foot a{color:var(--muted)} .foot a:hover{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="dot"></span>VOXBRIDGE</a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#setup">Setup</a>
+      <a class="nav-gh" href="https://github.com/Zeroxx-06/Dub-hub.github.io" target="_blank" rel="noopener">GitHub &nearr;</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="wrap hero">
+    <span class="eyebrow"><span class="pulse"></span>Private AI Translation &amp; Dubbing Studio</span>
+    <h1>Every Voice.<br><span class="grad">Every Language.</span></h1>
+    <p class="lede">VOXBRIDGE turns your videos and audio into other languages: it transcribes the speech,
+      translates it with context awareness, keeps speakers and background sound alive, generates dubbed speech,
+      and exports real, verified media files — entirely on your own machine.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#setup">Get Started</a>
+      <a class="btn btn-ghost" href="#pipeline">See the Pipeline</a>
+    </div>
+
+    <div class="note">
+      <b>Heads-up:</b> this GitHub&nbsp;Pages site is the <b>project homepage</b> only. VOXBRIDGE itself is a
+      self-hosted application — a Next.js web app plus a Python engine with FFmpeg — and cannot run on static hosting.
+      To use it, clone the repository and run it locally with the commands below.
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="n">18</div><div class="l">retryable pipeline stages</div></div>
+      <div class="stat"><div class="n">100+</div><div class="l">TTS languages (incl. Nepali)</div></div>
+      <div class="stat"><div class="n">5</div><div class="l">subtitle formats, bilingual</div></div>
+      <div class="stat"><div class="n">1</div><div class="l">user — private by design</div></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <h2 class="sec-title">What actually runs</h2>
+      <p class="sec-sub">VOXBRIDGE never fakes progress and never fabricates output. What is genuinely available
+        depends on what is installed on your machine — the app detects this and tells you the truth.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="ico">&#127908;</div>
+          <h3>Speech recognition</h3>
+          <p><b>Vosk</b> with word-level timestamps out of the box; <b>faster-whisper</b> as an optional
+            higher-accuracy engine with automatic language detection.</p>
+          <span class="tag tag-ok">Out of the box</span>
+        </div>
+        <div class="card">
+          <div class="ico">&#128101;</div>
+          <h3>Speaker diarization</h3>
+          <p>Heuristic pause/energy segmentation with spectral clustering, honestly labeled <b>basic</b>;
+            pyannote-class models can be dropped in for neural quality.</p>
+          <span class="tag tag-ok">Works now</span>
+        </div>
+        <div class="card">
+          <div class="ico">&#127760;</div>
+          <h3>Context-aware translation</h3>
+          <p>LLM providers — <b>OpenAI-compatible, Gemini or Ollama</b> — with checkpointed translation so long
+            jobs never restart from zero, plus a human review workspace.</p>
+          <span class="tag tag-ok">Configure &amp; go</span>
+        </div>
+        <div class="card">
+          <div class="ico">&#128266;</div>
+          <h3>Speech synthesis</h3>
+          <p><b>eSpeak NG</b> with 100+ languages (honest compatibility quality); <b>Piper</b> neural voices and
+            <b>VoxCPM2</b> as optional upgrades.</p>
+          <span class="tag tag-ok">Out of the box</span>
+        </div>
+        <div class="card">
+          <div class="ico">&#127911;</div>
+          <h3>Background separation</h3>
+          <p><b>FFmpeg centre-channel split</b> keeps music and effects alive under the dub;
+            <b>Demucs</b> can be enabled for full neural separation.</p>
+          <span class="tag tag-opt">Demucs optional</span>
+        </div>
+        <div class="card">
+          <div class="ico">&#128196;</div>
+          <h3>Subtitles &amp; verified export</h3>
+          <p><b>SRT / VTT / ASS / TXT / JSON</b>, bilingual variants included. Every export is validated with
+            <b>FFprobe</b> before a download button ever appears.</p>
+          <span class="tag tag-ok">Always verified</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section id="pipeline">
+    <div class="wrap">
+      <h2 class="sec-title">The pipeline</h2>
+      <p class="sec-sub">18 stages, each independently retryable, each checkpointed on disk — so a failure never
+        forces a restart from zero.</p>
+      <div class="pipe">
+        <div class="chain">
+          <span class="stage">inspect</span><span class="arrow">&#8594;</span>
+          <span class="stage">extract</span><span class="arrow">&#8594;</span>
+          <span class="stage">vad</span><span class="arrow">&#8594;</span>
+          <span class="stage">separate</span><span class="arrow">&#8594;</span>
+          <span class="stage">detect_lang</span><span class="arrow">&#8594;</span>
+          <span class="stage">diarize</span><span class="arrow">&#8594;</span>
+          <span class="stage hot">transcribe</span><span class="arrow">&#8594;</span>
+          <span class="stage">align</span><span class="arrow">&#8594;</span>
+          <span class="stage hot">translate</span><span class="arrow">&#8594;</span>
+          <span class="stage">qa</span><span class="arrow">&#8594;</span>
+          <span class="stage">review</span><span class="arrow">&#8594;</span>
+          <span class="stage hot">synthesize</span><span class="arrow">&#8594;</span>
+          <span class="stage">fit_timing</span><span class="arrow">&#8594;</span>
+          <span class="stage">mix</span><span class="arrow">&#8594;</span>
+          <span class="stage">subtitles</span><span class="arrow">&#8594;</span>
+          <span class="stage">render</span><span class="arrow">&#8594;</span>
+          <span class="stage">verify</span>
+        </div>
+        <div class="pipe-meta">
+          <div class="pm"><b>Queue control.</b> Pause, resume, cancel, retry a single stage, or reprocess the whole project at any time.</div>
+          <div class="pm"><b>Crash recovery.</b> After an engine restart, interrupted stages reset to pending while completed stages keep their artifacts.</div>
+          <div class="pm"><b>Honest fallback.</b> If no installed voice supports the target language, VOXBRIDGE offers subtitles-only output instead of bad speech.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONESTY -->
+  <section>
+    <div class="wrap">
+      <h2 class="sec-title">Honest by construction</h2>
+      <p class="sec-sub">Three rules the engine enforces, not just promises.</p>
+      <div class="honest">
+        <div class="hcard">
+          <div class="h-ico">&#9889;</div>
+          <h4>No fake progress</h4>
+          <p>Every stage reports its real state. Nothing is ever marked done that has not actually run.</p>
+        </div>
+        <div class="hcard">
+          <div class="h-ico">&#129302;</div>
+          <h4>No fabricated output</h4>
+          <p>Translations and speech come from real providers or not at all. AI output is never described as guaranteed error-free — the review workspace exists precisely because review matters.</p>
+        </div>
+        <div class="hcard">
+          <div class="h-ico">&#128274;</div>
+          <h4>No unverified downloads</h4>
+          <p>A download button appears only after FFprobe has validated the file on disk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="wrap">
+      <h2 class="sec-title">Run it on your machine</h2>
+      <p class="sec-sub">Three commands. Python 3, Node.js and FFmpeg are the only prerequisites.</p>
+      <div class="codebox">
+        <div class="cb-head">
+          <span class="cb-dot" style="background:#f87171"></span>
+          <span class="cb-dot" style="background:#fbbf24"></span>
+          <span class="cb-dot" style="background:#34d399"></span>
+          <span style="margin-left:8px">terminal</span>
+        </div>
+        <pre><span class="cm"># 1. Python dependencies (into a venv)</span>
+<span class="cmd">pip install -r backend/requirements.txt</span>
+
+<span class="cm"># 2. Engine (loopback only; also started automatically by the web layer)</span>
+<span class="cmd">bash scripts/start-engine.sh</span>
+
+<span class="cm"># 3. Web app</span>
+<span class="cmd">npm install
+npm run dev</span>            <span class="cm"># http://localhost:3000</span></pre>
+      </div>
+      <p class="setup-note">Your first visit asks you to create the single owner account (scrypt-hashed password,
+        stored locally). There is no registration, no social login, no indexing. Optional engines —
+        <code>faster-whisper</code>, <code>Piper</code> voices, more Vosk languages, <code>Demucs</code> — are documented in the
+        <a href="https://github.com/Zeroxx-06/Dub-hub.github.io#readme">repository README</a>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <div><a class="brand" href="#top" style="font-size:13px"><span class="dot"></span>VOXBRIDGE</a></div>
+        <div style="margin-top:8px">Apache-2.0 &middot; Architecture patterns after
+          <a href="https://github.com/liuzhao1225/YouDub-Desktop" target="_blank" rel="noopener">YouDub-Desktop</a></div>
+      </div>
+      <div style="text-align:right">
+        <div><a href="https://github.com/Zeroxx-06/Dub-hub.github.io" target="_blank" rel="noopener">Source code</a></div>
+        <div><a href="https://github.com/Zeroxx-06/Dub-hub.github.io/blob/main/docs/STAGE0_AUDIT.md" target="_blank" rel="noopener">Stage-0 audit</a> &middot;
+          <a href="https://github.com/Zeroxx-06/Dub-hub.github.io/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Third-party notices</a></div>
+      </div>
+    </div>
+  </footer>
+</main>
+</body>
+</html>
